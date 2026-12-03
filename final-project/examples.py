@@ -51,7 +51,7 @@ def example_w2():
 # ---------------------------------------------------------------------------
 # W3. Một mẫu: thời gian phản hồi server so với mốc 200 ms, có ngoại lai
 # ---------------------------------------------------------------------------
-T_TABLE = {14: {0.95: 1.761, 0.975: 2.145}}   # bảng tra Student, t^{(n-1)}_p
+T_TABLE = {13: {0.95: 1.771, 0.975: 2.160}, 14: {0.95: 1.761, 0.975: 2.145}}   # bảng tra Student, t^{(n-1)}_p
 
 
 def example_w3():
@@ -109,13 +109,20 @@ def _knn_predict(Xtr, ytr, X, k=7):
     return (ytr[idx].mean(axis=1) > 0.5).astype(int)
 
 
-def example_m1(seed=2026):
+def train_m1(seed=2026):
+    """Huấn luyện 2 mô hình trên 300 mẫu, dự đoán 150 mẫu test.
+    Trả về (correct_lr, correct_knn): vector 0/1, 1 = mô hình dự đoán đúng mẫu đó."""
     rng = np.random.default_rng(seed)
     Xtr, ytr = _make_data(rng, 300)
     Xte, yte = _make_data(rng, 150)
     w = _logistic_fit(Xtr, ytr)
     correct_lr = (_logistic_predict(w, Xte) == yte).astype(int)
     correct_knn = (_knn_predict(Xtr, ytr, Xte) == yte).astype(int)
+    return correct_lr, correct_knn
+
+
+def example_m1(seed=2026):
+    correct_lr, correct_knn = train_m1(seed)
     print("M1. Hai mô hình cùng dự đoán 150 mẫu test: Logistic Regression (lần 1) và k-NN, k = 7 (lần 2).")
     print(f"    Độ chính xác: LR = {fmt(correct_lr.mean(), 3)}, k-NN = {fmt(correct_knn.mean(), 3)}.")
     print("    Với α = 0,05, độ chính xác hai mô hình có khác nhau không? (1 = dự đoán đúng)")
@@ -183,6 +190,11 @@ def example_m3():
 
 
 if __name__ == "__main__":
+    try:
+        import sys
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     for f in (example_w1, example_w2, example_w3, example_m1, example_m2, example_m3):
         f()
         line()

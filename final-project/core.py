@@ -1,9 +1,10 @@
 """Hàm nền tự cài đặt: phân phối chuẩn, nhị thức, xếp hạng có hạng trùng.
 
 Không dùng bất kỳ hàm kiểm định có sẵn nào (scipy.stats.wilcoxon, statsmodels mcnemar, ...).
-Chỉ dùng thư viện chuẩn `math`.
+Chỉ dùng thư viện chuẩn của Python (`math`, `decimal` để làm tròn khi in).
 """
 import math
+from decimal import Decimal, ROUND_HALF_UP
 
 
 # ---------------------------------------------------------------------------
@@ -80,11 +81,17 @@ def rank_with_ties(values):
 # ---------------------------------------------------------------------------
 # Tiện ích in kết quả theo khung trình bày của vở IT5208 [tr. 27]
 # ---------------------------------------------------------------------------
-def fmt(x, nd=4):
-    """In số kiểu Việt Nam: dấu phẩy thập phân."""
+def fmt(x, nd=4, keep_zeros=False):
+    """In số kiểu Việt Nam: dấu phẩy thập phân, làm tròn "nửa lên" như khi tính tay
+    (0,0455 → 0,046), để số in ra khớp với số trên slide."""
     if isinstance(x, int):
         return str(x)
-    s = f"{x:.{nd}f}".rstrip("0").rstrip(".")
+    q = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
+    s = f"{q:f}"
+    if "." in s and not keep_zeros:
+        s = s.rstrip("0").rstrip(".")
+    if s in ("-0", ""):
+        s = "0"
     return s.replace(".", ",")
 
 

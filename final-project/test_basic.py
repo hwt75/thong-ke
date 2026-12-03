@@ -2,6 +2,12 @@
 
 Chạy:  python test_basic.py
 """
+import sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 from core import rank_with_ties, norm_ppf, binom_cdf
 from wilcoxon import exact_distribution, exact_critical_region, wilcoxon_signed_rank
 from mcnemar import mcnemar

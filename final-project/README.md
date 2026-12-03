@@ -5,11 +5,30 @@ Code Python tự cài đặt hai kiểm định. Không dùng hàm kiểm địn
 
 ## Cách chạy
 
+Cần Python 3.8 trở lên, `numpy` và `matplotlib` (`pip install numpy matplotlib`). Mở cmd hoặc
+PowerShell trong thư mục này (`cd /d F:\thong-ke\final-project`), rồi:
+
 ```
-python test_basic.py   # kiểm tra bằng các giá trị tính tay (vài giây)
-python examples.py     # 6 ví dụ, in lời giải theo khung của vở [tr. 27]
-python simulate.py     # mô phỏng sai lầm loại 1 và lực kiểm định, tạo power.png (~20 giây)
+python demo.py          # menu demo, mỗi mục ứng với một slide
+python demo.py k        # chạy cả kịch bản 1 → 6 theo thứ tự slide, Enter để sang bước tiếp
+python test_basic.py    # 11 phép kiểm tra bằng giá trị tính tay
+python examples.py      # in đầy đủ lời giải 6 ví dụ theo khung 5 bước [tr. 27]
+python simulate.py      # mô phỏng Slide 19–20, vẽ lại power.png (~15–30 giây)
 ```
+
+Thêm `--nhanh` để không dừng chờ Enter, `--khongmau` nếu terminal hiện ký tự lạ thay cho màu.
+
+## Kịch bản demo (`python demo.py k`)
+
+| Bước | Slide | Nội dung |
+| --- | --- | --- |
+| 1 | 18 | 11 phép kiểm tra tự động, không dùng scipy/statsmodels |
+| 2 | 9 | W1 giải từng bước, vẽ phân phối chính xác của W+, đếm 5/1024 khả năng |
+| 3 | 10 | W2 (hạng trùng, xấp xỉ chuẩn); W3 ngoại lai làm t-test bỏ sót, thử bỏ ngoại lai |
+| 4 | 14 | Huấn luyện Logistic Regression và k-NN, hiện từng cặp đúng/sai, bảng 2×2, McNemar |
+| 5 | 15–16 | M2 McNemar so với công thức hai tỷ lệ dùng nhầm; M3 phân phối B(8; 0,5), bản chính xác và Z |
+| 6 | 19–20 | Mô phỏng Monte Carlo seed 2026, in hai bảng và vẽ lại đồ thị power.png |
+| 7 | — | Tự nhập số liệu bất kỳ (Wilcoxon hoặc McNemar) |
 
 ## Các file
 
@@ -21,6 +40,7 @@ python simulate.py     # mô phỏng sai lầm loại 1 và lực kiểm định
 | `examples.py` | 6 ví dụ W1–W3, M1–M3 |
 | `simulate.py` | Kiểm chứng bằng Monte Carlo, so sánh Wilcoxon với t-test cặp |
 | `test_basic.py` | Kiểm tra với giá trị tính tay, bảng giá trị tới hạn |
+| `demo.py` | Demo trình chiếu theo thứ tự slide, có chế độ tự nhập số liệu |
 
 ## 6 ví dụ
 

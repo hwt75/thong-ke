@@ -27,14 +27,13 @@ def exact_distribution(ranks):
     Quy hoạch động: counts[s] = số tập con của các hạng có tổng (nhân đôi) bằng s.
     """
     doubled = [int(round(2 * r)) for r in ranks]
-    total = sum(doubled)
-    counts = [0] * (total + 1)
-    counts[0] = 1
-    for r in doubled:
-        for s in range(total, r - 1, -1):  # duyệt ngược như bài toán cái túi 0/1
+    counts = [1] + [0] * sum(doubled)
+    for r in doubled:  # 0/1 knapsack DP: duyệt ngược để mỗi hạng chỉ dùng một lần
+        for s in range(len(counts) - 1, r - 1, -1):
             counts[s] += counts[s - r]
-    n_subsets = 2 ** len(ranks)
-    return {s / 2: c / n_subsets for s, c in enumerate(counts) if c}
+    N = 2 ** len(ranks)
+    return {s / 2: c / N
+            for s, c in enumerate(counts) if c}
 
 
 def exact_critical_region(dist, alternative, alpha):
