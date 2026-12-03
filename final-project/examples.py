@@ -33,49 +33,42 @@ def example_w1():
 
 
 # ---------------------------------------------------------------------------
-# W2. Điểm 30 SV trước/sau buổi ôn tập (có d_i = 0 và hạng trùng → xấp xỉ chuẩn)
+# W2. Điểm hài lòng 12 người dùng trước/sau cập nhật giao diện (có d_i = 0, hạng trùng)
 # ---------------------------------------------------------------------------
+W2_BEFORE = [6, 5, 7, 4, 8, 6, 5, 7, 6, 4, 7, 5]     # X: trước cập nhật (thang 1–10)
+W2_AFTER = [8, 7, 7, 6, 7, 8, 6, 9, 6, 7, 8, 8]      # Y: sau cập nhật
+
+
 def example_w2():
-    before = [5.0, 6.5, 3.5, 8.0, 7.0, 5.5, 5.5, 6.5, 5.5, 5.5, 7.0, 6.5, 6.0, 6.0, 6.0,
-              5.0, 5.5, 6.5, 6.0, 4.0, 5.5, 7.0, 5.5, 6.0, 7.0, 8.5, 5.0, 8.0, 4.5, 6.0]
-    after = [4.5, 8.0, 4.5, 9.5, 6.5, 6.5, 5.5, 6.5, 6.5, 6.5, 7.5, 6.5, 5.5, 7.5, 7.0,
-             6.0, 7.5, 6.0, 8.5, 7.0, 7.0, 8.0, 5.5, 7.0, 7.0, 9.0, 5.0, 8.5, 6.0, 6.0]
-    print("W2. Điểm bài kiểm tra của 30 SV trước (Y) và sau (X) buổi ôn tập (thang 10, bước 0,5).")
-    print("    Với α = 0,05, buổi ôn tập có làm điểm tăng không?")
-    r = wilcoxon_signed_rank(after, before, alternative="greater", alpha=0.05, method="normal")
-    print(r.report(conclusion_h1="Buổi ôn tập làm điểm tăng.",
-                   conclusion_h0="Chưa có cơ sở nói điểm tăng."))
+    print("W2. Điểm hài lòng (1–10) của 12 người dùng trước (X) và sau (Y) khi cập nhật giao diện.")
+    print("    Với α = 0,05 (hai phía), điểm hài lòng có thay đổi không?  (d_i = y_i − x_i)")
+    print("    X:", W2_BEFORE)
+    print("    Y:", W2_AFTER)
+    r = wilcoxon_signed_rank(W2_AFTER, W2_BEFORE, alternative="two-sided", alpha=0.05, method="exact")
+    print(r.report(conclusion_h1="Điểm hài lòng thay đổi (tăng lên).",
+                   conclusion_h0="Chưa có cơ sở nói điểm hài lòng thay đổi."))
+    print("  Bảng Wilcoxon thông thường (không có hạng trùng), n = 10, hai phía α = 0,05: W ≤ 8.")
+    print("  Vì W = 2 ≤ 8 nên tra bảng cũng cho cùng kết luận.")
     return r
 
 
 # ---------------------------------------------------------------------------
-# W3. Một mẫu: thời gian phản hồi server so với mốc 200 ms, có ngoại lai
+# W3. Độ trễ 25 yêu cầu API trước/sau khi bật Redis Cache (n > 20 → xấp xỉ chuẩn)
 # ---------------------------------------------------------------------------
-T_TABLE = {13: {0.95: 1.771, 0.975: 2.160}, 14: {0.95: 1.761, 0.975: 2.145}}   # bảng tra Student, t^{(n-1)}_p
+W3_BEFORE = [236, 190, 176, 200, 182, 194, 195, 253, 198, 245, 215, 231, 159,
+             242, 193, 161, 221, 218, 187, 186, 208, 168, 232, 240, 241]   # X: ms, chưa bật cache
+W3_AFTER = [229, 205, 166, 208, 138, 158, 200, 241, 195, 247, 185, 204, 147,
+            262, 176, 183, 239, 193, 199, 138, 175, 128, 210, 226, 236]    # Y: ms, đã bật cache
 
 
 def example_w3():
-    times = [213, 207, 225, 218, 231, 204, 222, 216, 209, 236, 228, 211, 40, 198, 219]
-    m0 = 200
-    print("W3. 15 lần đo thời gian phản hồi (ms) của một API. Một lần trúng cache chỉ mất 40 ms.")
-    print(f"    Với α = 0,05, thời gian phản hồi điển hình có vượt {m0} ms không?")
-    print("    Dữ liệu:", times)
-    r = wilcoxon_signed_rank(times, m0=m0, alternative="greater", alpha=0.05, method="exact")
-    print(r.report(conclusion_h1=f"Thời gian phản hồi điển hình vượt {m0} ms.",
-                   conclusion_h0=f"Chưa có cơ sở nói vượt {m0} ms."))
-
-    # So sánh: kiểm định kỳ vọng một mẫu, σ chưa biết, n < 30 [tr. 29]
-    n = len(times)
-    xbar = sum(times) / n
-    s = math.sqrt(sum((x - xbar) ** 2 for x in times) / (n - 1))
-    k = (xbar - m0) / s * math.sqrt(n)
-    t_crit = T_TABLE[n - 1][0.95]
-    print("\n  Đối chiếu – kiểm định kỳ vọng một mẫu, trường hợp 2 [tr. 29]:")
-    print(f"  x̄ = {fmt(xbar, 3)}; s = {fmt(s, 3)}; k = (x̄ - {m0})/s · √n = {fmt(k, 4)}")
-    print(f"  W_α = (t^{{{n - 1}}}_{{0,95}}; +∞) = ({fmt(t_crit, 3)}; +∞) → "
-          + ("k ∈ W_α → bác bỏ H0" if k > t_crit else "k ∉ W_α → chấp nhận H0"))
-    print("  → Một giá trị ngoại lai kéo x̄ xuống và làm s rất lớn, nên t-test không phát hiện được;")
-    print("    Wilcoxon chỉ dùng hạng nên ít bị ảnh hưởng bởi ngoại lai.")
+    print("W3. Độ trễ (ms) của 25 yêu cầu API trước (X) và sau (Y) khi bật Redis Cache.")
+    print("    Với α = 0,05 (hai phía), độ trễ có thay đổi không?  (d_i = x_i − y_i)")
+    print("    X:", W3_BEFORE)
+    print("    Y:", W3_AFTER)
+    r = wilcoxon_signed_rank(W3_BEFORE, W3_AFTER, alternative="two-sided", alpha=0.05, method="auto")
+    print(r.report(conclusion_h1="Độ trễ API thay đổi (giảm vì W+ > E[W+]).",
+                   conclusion_h0="Chưa có cơ sở nói độ trễ thay đổi."))
     return r
 
 
@@ -131,6 +124,7 @@ def example_m1(seed=2026):
     print(r.report(labels=("LR", "kNN"),
                    conclusion_h1="Độ chính xác hai mô hình khác nhau (k-NN tốt hơn vì b < c).",
                    conclusion_h0="Chưa có cơ sở nói hai mô hình khác nhau."))
+    print(f"  Dạng χ²: χ² = (|b − c| − 1)²/(b + c) = {fmt(r.k ** 2, 3)} > χ²(0,05; 1) = 3,841 → cùng kết luận.")
     return r
 
 

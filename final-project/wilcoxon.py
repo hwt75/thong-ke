@@ -77,6 +77,8 @@ class WilcoxonResult:
     p_value: float = 0.0
     region: str = ""
     reject: bool = False
+    table_region: str = ""      # cùng miền bác bỏ, viết theo kiểu bảng Wilcoxon (W⁻ hoặc W = min)
+    w_table: float = None       # giá trị quan sát theo kiểu bảng
     notes: list = field(default_factory=list)
 
     def report(self, title="", conclusion_h0="", conclusion_h1=""):
@@ -101,6 +103,8 @@ class WilcoxonResult:
             lines.append("- Chọn thống kê:   W+ với phân phối chính xác dưới H0 (n nhỏ)")
             lines.append(f"- Giá trị quan sát: k = W+ = {fmt(self.w_plus, 2)}")
             lines.append(f"- Miền bác bỏ:     W_α = {self.region}")
+            if self.table_region:
+                lines.append(f"  Viết theo bảng Wilcoxon: {self.table_region}")
             in_w = "k ∈ W_α" if self.reject else "k ∉ W_α"
         lines.append(f"  (p-value {pfmt(self.p_value)}, α = {fmt(self.alpha, 3)})")
         if self.reject:
@@ -118,7 +122,7 @@ def wilcoxon_signed_rank(x, y=None, m0=0.0, alternative="two-sided", alpha=0.05,
 
     x, y        : hai dãy cặp cùng độ dài (d_i = x_i - y_i). Nếu y = None thì d_i = x_i - m0.
     alternative : "two-sided" (≠), "greater" (d > 0), "less" (d < 0).
-    method      : "exact", "normal" hoặc "auto" (exact nếu n <= 25).
+    method      : "exact", "normal" hoặc "auto" (exact nếu n <= 20, như Slide 7).
     continuity  : hiệu chỉnh liên tục 0,5 cho xấp xỉ chuẩn.
     """
     if y is None:
@@ -139,7 +143,7 @@ def wilcoxon_signed_rank(x, y=None, m0=0.0, alternative="two-sided", alpha=0.05,
     w_minus = sum(r for r, di in zip(ranks, d) if di < 0)
 
     if method == "auto":
-        method = "exact" if n <= 25 else "normal"
+        method = "exact" if n <= 20 else "normal"
 
     res = WilcoxonResult(len(d_all), n, d, ranks, tie_sizes, w_plus, w_minus,
                          alternative, alpha, method)
@@ -164,6 +168,17 @@ def wilcoxon_signed_rank(x, y=None, m0=0.0, alternative="two-sided", alpha=0.05,
             parts.append(f"{{W+ ≥ {fmt(hi, 1)}}}")
         res.region = " ∪ ".join(parts) if parts else "∅ (n quá nhỏ, không thể bác bỏ ở mức α này)"
         res.reject = (lo is not None and w_plus <= lo + 1e-9) or (hi is not None and w_plus >= hi - 1e-9)
+        # Cùng miền đó viết theo bảng tới hạn (phân phối W+ đối xứng quanh n(n+1)/4):
+        total = n * (n + 1) / 2
+        if alternative == "greater" and hi is not None:
+            res.w_table = w_minus
+            res.table_region = f"W⁻ = {fmt(w_minus, 1)}, W_α = {{W⁻ ≤ {fmt(total - hi, 1)}}}"
+        elif alternative == "less" and lo is not None:
+            res.w_table = w_plus
+            res.table_region = f"W⁺ = {fmt(w_plus, 1)}, W_α = {{W⁺ ≤ {fmt(lo, 1)}}}"
+        elif alternative == "two-sided" and lo is not None:
+            res.w_table = min(w_plus, w_minus)
+            res.table_region = f"W = min(W⁺, W⁻) = {fmt(res.w_table, 1)}, W_α = {{W ≤ {fmt(lo, 1)}}}"
         if tie_sizes:
             res.notes.append("có hạng trùng: phân phối chính xác tính theo đúng các hạng quan sát (hoán vị dấu).")
     elif method == "normal":
@@ -179,8 +194,8 @@ def wilcoxon_signed_rank(x, y=None, m0=0.0, alternative="two-sided", alpha=0.05,
             res.p_value = norm_cdf(res.k)
         else:
             res.p_value = 2 * (1 - norm_cdf(abs(res.k)))
-        if n < 20:
-            res.notes.append("n < 20: xấp xỉ chuẩn kém chính xác, nên dùng method='exact'.")
+        if n <= 20:
+            res.notes.append("n ≤ 20: xấp xỉ chuẩn kém chính xác, nên dùng method='exact'.")
     else:
         raise ValueError("method phải là 'exact', 'normal' hoặc 'auto'")
     return res

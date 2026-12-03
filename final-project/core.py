@@ -1,10 +1,9 @@
 """Hàm nền tự cài đặt: phân phối chuẩn, nhị thức, xếp hạng có hạng trùng.
 
 Không dùng bất kỳ hàm kiểm định có sẵn nào (scipy.stats.wilcoxon, statsmodels mcnemar, ...).
-Chỉ dùng thư viện chuẩn của Python (`math`, `decimal` để làm tròn khi in).
+Chỉ dùng thư viện chuẩn `math`.
 """
 import math
-from decimal import Decimal, ROUND_HALF_UP
 
 
 # ---------------------------------------------------------------------------
@@ -86,8 +85,9 @@ def fmt(x, nd=4, keep_zeros=False):
     (0,0455 → 0,046), để số in ra khớp với số trên slide."""
     if isinstance(x, int):
         return str(x)
-    q = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
-    s = f"{q:f}"
+    scaled = abs(float(x)) * 10 ** nd
+    q = math.floor(scaled + 0.5 + 1e-9 * max(1.0, scaled)) / 10 ** nd
+    s = f"{math.copysign(q, x):.{nd}f}"
     if "." in s and not keep_zeros:
         s = s.rstrip("0").rstrip(".")
     if s in ("-0", ""):
